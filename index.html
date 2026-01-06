@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="Emergency breathing difficulty assistance">
+    <title>Breathing Emergency Help</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 
+        BREATHING EMERGENCY APP
+        -----------------------
+        Designed for panic situations with:
+        - Large touch targets
+        - High contrast
+        - Minimal cognitive load
+        - Screen reader support
+    -->
+
+    <main id="app" role="main" aria-live="polite">
+        
+        <!-- ========================================
+             SCREEN: TRIAGE SELECTION (Home)
+             Full-viewport triage with 50/30/20 split
+             ======================================== -->
+        <section id="screen-triage" class="screen screen-triage active" aria-label="Select breathing difficulty level">
+            
+            <!-- SEVERE - Red (50% of viewport) -->
+            <button 
+                type="button"
+                class="triage-zone triage-severe"
+                data-severity="severe"
+                aria-label="SEVERE: Cannot speak, chest pulling, extreme distress. Tap for emergency help."
+            >
+                <span class="triage-label">SEVERE</span>
+                <span class="triage-desc">
+                    Cannot speak, chest pulling, extreme distress
+                </span>
+            </button>
+
+            <!-- MODERATE - Yellow (30% of viewport) -->
+            <button 
+                type="button"
+                class="triage-zone triage-moderate"
+                data-severity="moderate"
+                aria-label="MODERATE: Breathing is hard but manageable. Tap for help options."
+            >
+                <span class="triage-label">MODERATE</span>
+                <span class="triage-desc">
+                    Breathing is hard but manageable
+                </span>
+            </button>
+
+            <!-- MILD - Green (20% of viewport) -->
+            <button 
+                type="button"
+                class="triage-zone triage-mild"
+                data-severity="mild"
+                aria-label="MILD: Uncomfortable but stable. Tap for comfort measures."
+            >
+                <span class="triage-label">MILD</span>
+                <span class="triage-desc">
+                    Uncomfortable but stable
+                </span>
+            </button>
+
+        </section>
+
+
+        <!-- ========================================
+             SCREEN: SAFETY CHECK
+             For Yellow & Green flows only
+             ======================================== -->
+        <section id="screen-safety" class="screen" aria-labelledby="safety-heading" hidden>
+            <header class="screen-header">
+                <h1 id="safety-heading" class="heading-primary">
+                    Does any of this apply right now?
+                </h1>
+            </header>
+
+            <div class="safety-checks" role="group" aria-label="Warning signs checklist">
+                <div class="safety-item">
+                    <span class="safety-icon" aria-hidden="true">⚠</span>
+                    <span class="safety-text">Cannot speak full sentences</span>
+                </div>
+                <div class="safety-item">
+                    <span class="safety-icon" aria-hidden="true">⚠</span>
+                    <span class="safety-text">Chest pulling inward</span>
+                </div>
+                <div class="safety-item">
+                    <span class="safety-icon" aria-hidden="true">⚠</span>
+                    <span class="safety-text">Bluish lips or nails</span>
+                </div>
+            </div>
+
+            <div class="safety-actions">
+                <button 
+                    type="button" 
+                    class="btn btn-danger btn-large"
+                    id="safety-yes"
+                >
+                    YES — Get Emergency Help
+                </button>
+                <button 
+                    type="button" 
+                    class="btn btn-secondary btn-large"
+                    id="safety-no"
+                >
+                    NO — Continue
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ========================================
+             SCREEN: RED FLOW - SEVERE EMERGENCY
+             Automatic emergency handling
+             ======================================== -->
+        <section id="screen-red" class="screen screen-emergency" aria-labelledby="red-heading" hidden>
+            <header class="screen-header emergency-header">
+                <h1 id="red-heading" class="heading-emergency">
+                    Emergency help is being contacted
+                </h1>
+                <p class="subtext-calm">Stay as calm as possible.</p>
+            </header>
+
+            <div class="emergency-status" role="status" aria-live="assertive">
+                <div class="status-item status-active">
+                    <span class="status-icon" aria-hidden="true">📞</span>
+                    <span class="status-text">Calling emergency services...</span>
+                </div>
+                <div class="status-item status-active">
+                    <span class="status-icon" aria-hidden="true">📍</span>
+                    <span class="status-text">Sharing GPS location...</span>
+                </div>
+                <div class="status-item status-active">
+                    <span class="status-icon" aria-hidden="true">💬</span>
+                    <span class="status-text">Sending SMS to emergency contacts...</span>
+                </div>
+            </div>
+
+            <div class="voice-notice">
+                <p class="voice-text">
+                    <span aria-hidden="true">🔊</span>
+                    Automated distress message will play if you cannot speak
+                </p>
+            </div>
+
+            <div class="emergency-actions">
+                <button 
+                    type="button" 
+                    class="btn btn-cancel"
+                    id="cancel-emergency"
+                >
+                    Cancel if pressed by mistake
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ========================================
+             SCREEN: YELLOW FLOW - MODERATE
+             Get human help + guidance
+             ======================================== -->
+        <section id="screen-yellow" class="screen" aria-labelledby="yellow-heading" hidden>
+            
+            <!-- Persistent escalation bar -->
+            <div class="escalation-bar" role="alert">
+                <button 
+                    type="button" 
+                    class="escalation-btn"
+                    id="escalate-to-red"
+                >
+                    <span class="escalation-icon" aria-hidden="true">⚠</span>
+                    If breathing worsens → switch to RED immediately
+                </button>
+            </div>
+
+            <header class="screen-header">
+                <h1 id="yellow-heading" class="heading-primary heading-moderate">
+                    Get Help Now
+                </h1>
+            </header>
+
+            <!-- SECTION 1: Human Assistance -->
+            <section class="flow-section" aria-labelledby="human-help-heading">
+                <h2 id="human-help-heading" class="section-heading">
+                    Call Someone Nearby
+                </h2>
+                <div class="action-buttons">
+                    <a href="tel:" class="btn btn-call" data-contact="neighbour">
+                        <span class="call-icon" aria-hidden="true">📞</span>
+                        Call Neighbour
+                    </a>
+                    <a href="tel:" class="btn btn-call" data-contact="family">
+                        <span class="call-icon" aria-hidden="true">📞</span>
+                        Call Family
+                    </a>
+                    <a href="tel:" class="btn btn-call" data-contact="warden">
+                        <span class="call-icon" aria-hidden="true">📞</span>
+                        Call Hostel Warden / Security
+                    </a>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Medical Guidance -->
+            <section class="flow-section" aria-labelledby="medical-heading">
+                <h2 id="medical-heading" class="section-heading">
+                    Medical Guidance
+                </h2>
+                <div class="action-buttons">
+                    <a href="tel:" class="btn btn-medical" data-contact="doctor">
+                        <span class="call-icon" aria-hidden="true">🩺</span>
+                        Call Registered Doctor
+                    </a>
+                    <a href="tel:" class="btn btn-medical" data-contact="helpline">
+                        <span class="call-icon" aria-hidden="true">📱</span>
+                        Teleconsult Helpline
+                    </a>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Medication (Guarded) -->
+            <section class="flow-section medication-section" aria-labelledby="medication-heading">
+                <h2 id="medication-heading" class="section-heading">
+                    Medication
+                </h2>
+                <div class="medication-warning" role="alert">
+                    <span class="warning-icon" aria-hidden="true">⚠</span>
+                    <strong>Only if already prescribed by your doctor</strong>
+                </div>
+                <p class="medication-text">
+                    Use inhaler or nebulization as advised earlier
+                </p>
+                <label class="medication-confirm">
+                    <input type="checkbox" id="medication-checkbox">
+                    <span class="checkbox-text">I confirm this was prescribed to me earlier</span>
+                </label>
+            </section>
+
+            <div class="back-action">
+                <button type="button" class="btn btn-back" id="yellow-back">
+                    ← Back to Start
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ========================================
+             SCREEN: GREEN FLOW - MILD
+             Comfort & Monitoring
+             ======================================== -->
+        <section id="screen-green" class="screen" aria-labelledby="green-heading" hidden>
+            
+            <!-- Warning bar -->
+            <div class="warning-bar" role="alert">
+                <p class="warning-text">
+                    <span aria-hidden="true">⚠</span>
+                    Stop and switch to Yellow or Red if discomfort increases
+                </p>
+                <div class="warning-actions">
+                    <button type="button" class="btn btn-warning-yellow" id="switch-yellow">
+                        Switch to YELLOW
+                    </button>
+                    <button type="button" class="btn btn-warning-red" id="switch-red">
+                        Switch to RED
+                    </button>
+                </div>
+            </div>
+
+            <header class="screen-header">
+                <h1 id="green-heading" class="heading-primary heading-mild">
+                    Mild Breathing Discomfort
+                </h1>
+            </header>
+
+            <!-- Comfort Suggestions -->
+            <section class="flow-section" aria-labelledby="comfort-heading">
+                <h2 id="comfort-heading" class="section-heading">
+                    Comfort Measures
+                </h2>
+                <ul class="comfort-list" role="list">
+                    <li class="comfort-item">
+                        <span class="comfort-icon" aria-hidden="true">💨</span>
+                        <span class="comfort-text">Steam inhalation</span>
+                    </li>
+                    <li class="comfort-item">
+                        <span class="comfort-icon" aria-hidden="true">☕</span>
+                        <span class="comfort-text">Warm fluids</span>
+                    </li>
+                    <li class="comfort-item">
+                        <span class="comfort-icon" aria-hidden="true">🪑</span>
+                        <span class="comfort-text">Sit upright and relax</span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Preparedness & Awareness -->
+            <section class="flow-section" aria-labelledby="awareness-heading">
+                <h2 id="awareness-heading" class="section-heading">
+                    Nearby Resources
+                </h2>
+                
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h3 class="card-title">
+                            <span aria-hidden="true">🏥</span>
+                            Emergency Hospitals
+                        </h3>
+                        <ul class="card-list">
+                            <li>City General Hospital — 2.3 km</li>
+                            <li>Metro Emergency Care — 4.1 km</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card">
+                        <h3 class="card-title">
+                            <span aria-hidden="true">👨‍⚕️</span>
+                            Doctors On Call
+                        </h3>
+                        <ul class="card-list">
+                            <li>Dr. Sharma (Pulmonologist)</li>
+                            <li>Dr. Patel (General)</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card info-card-aqi">
+                        <h3 class="card-title">
+                            <span aria-hidden="true">🌬️</span>
+                            Local Air Quality
+                        </h3>
+                        <div class="aqi-status" id="aqi-display">
+                            <span class="aqi-badge aqi-moderate">Moderate</span>
+                        </div>
+                        <p class="aqi-note">
+                            Poor air quality may worsen breathing. Avoid outdoor exposure.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="back-action">
+                <button type="button" class="btn btn-back" id="green-back">
+                    ← Back to Start
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript loaded at end, non-blocking -->
+    <script src="script.js" defer></script>
+    
+    <!-- Fallback for no-JS -->
+    <noscript>
+        <div class="noscript-warning">
+            <h2>Emergency Contacts</h2>
+            <p>Call emergency services: <a href="tel:112">112</a></p>
+            <p>Call ambulance: <a href="tel:102">102</a></p>
+        </div>
+    </noscript>
+
+</body>
+</html>
